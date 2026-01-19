@@ -1,0 +1,173 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { Card, CardContent } from '../../../../components/ui/card';
+import { Button } from '../../../../components/ui/button';
+import { Badge } from '../../../../components/ui/badge';
+import { getProductBySlug } from '../../../../lib/vendure';
+import AddToCartButton from '../../../../components/cart/AddToCartButton.svelte';
+
+// Get params from URL
+const { storeId, slug } = Astro.params;
+
+// Fetch store from KeyStatic
+const store = await getEntry('stores', storeId!);
+if (!store) {
+  return Astro.redirect('/404');
+}
+
+// Fetch product from Vendure by slug
+const product = await getProductBySlug(slug!);
+if (!product) {
+  return Astro.redirect('/404');
+}
+
+const { name, tagline, branding, features } = store.data;
+
+// Extract product data from Vendure format
+const productName = product.name;
+const productDescription = product.description;
+const variantId = product.variants[0]?.id;
+const price = product.variants[0]?.price ?? 0;
+const sku = product.variants[0]?.sku;
+const facets = product.facetValues.map((fv) => fv.name);
+const featuredAsset = product.featuredAsset?.preview;
+
+// Determine action button text based on store type
+const isServiceStore = store.id === 'hair-salon' || store.id === 'software-consulting' || store.id === 'junk-hauler';
+const actionText = isServiceStore ? 'Book Now' : 'Add to Cart';
+
+// Format price
+const formattedPrice = (price / 100).toLocaleString('en-US', {
+  style: 'currency',
+  currency: 'USD',
+});
+---
+
+<BaseLayout title={`${productName} - ${name}`} description={productDescription}>
+  <div class="relative" style={`--primary: ${branding.primaryColor}; --accent: ${branding.accentColor}`}>
+
+    <!-- Breadcrumb -->
+    <nav class="container px-4 md:px-6 py-4 text-sm">
+      <ol class="flex items-center space-x-2 text-muted-foreground">
+        <li>
+          <a href="/" class="hover:text-foreground transition-colors">Home</a>
+        </li>
+        <li>/</li>
+        <li>
+          <a href={`/stores/${store.id}`} class="hover:text-foreground transition-colors">{name}</a>
+        </li>
+        <li>/</li>
+        <li class="text-foreground font-medium">{productName}</li>
+      </ol>
+    </nav>
+
+    <div class="container px-4 md:px-6 py-8">
+      <div class="grid gap-8 lg:grid-cols-2">
+
+        <!-- Product Image Placeholder -->
+        <div class="aspect-square rounded-xl bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 flex items-center justify-center">
+          {featuredAsset ? (
+            <div class="text-center">
+              <span class="text-6xl">📦</span>
+              <p class="mt-4 text-sm text-muted-foreground">{featuredAsset}</p>
+            </div>
+          ) : (
+            <span class="text-6xl">📦</span>
+          )}
+        </div>
+
+        <!-- Product Details -->
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-3xl font-bold tracking-tight" style={`color: ${branding.primaryColor}`}>
+              {productName}
+            </h1>
+            {sku && (
+              <p class="text-sm text-muted-foreground mt-1">SKU: {sku}</p>
+            )}
+          </div>
+
+          <!-- Facets/Tags -->
+          {facets && facets.length > 0 && (
+            <div class="flex flex-wrap gap-2">
+              {facets.map((facet: string) => (
+                <Badge variant="secondary">{facet}</Badge>
+              ))}
+            </div>
+          )}
+
+          <!-- Price -->
+          <div class="text-3xl font-bold" style={`color: ${branding.accentColor}`}>
+            {formattedPrice}
+          </div>
+
+          <!-- Description -->
+          <div class="prose prose-gray dark:prose-invert">
+            <p class="text-lg text-muted-foreground leading-relaxed">
+              {productDescription}
+            </p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-4 pt-4">
+            {isServiceStore ? (
+              <Button
+                size="lg"
+                class="flex-1"
+                style={`background-color: ${branding.primaryColor}; color: white;`}
+              >
+                {actionText}
+              </Button>
+            ) : variantId ? (
+              <AddToCartButton
+                variantId={variantId}
+                label={actionText}
+                className="flex-1 h-11"
+                style={`background-color: ${branding.primaryColor};`}
+                client:load
+              />
+            ) : (
+              <Button
+                size="lg"
+                class="flex-1"
+                disabled
+              >
+                Out of Stock
+              </Button>
+            )}
+            {features.wishlist && (
+              <Button variant="outline" size="lg">
+                Add to Wishlist
+              </Button>
+            )}
+          </div>
+
+          <!-- Store Info Card -->
+          <Card class="mt-8">
+            <CardContent class="pt-6">
+              <div class="flex items-start gap-4">
+                <div
+                  class="w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold text-xl"
+                  style={`background-color: ${branding.primaryColor}`}
+                >
+                  {name.charAt(0)}
+                </div>
+                <div>
+                  <p class="font-semibold">{name}</p>
+                  <p class="text-sm text-muted-foreground">{tagline}</p>
+                  {features.chat && (
+                    <p class="text-sm mt-2">
+                      Need help? <a href={`/stores/${store.id}#help`} class="underline" style={`color: ${branding.primaryColor}`}>Chat with our AI assistant</a>
+                    </p>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

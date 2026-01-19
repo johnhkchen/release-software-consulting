@@ -1,0 +1,54 @@
+# Storefront - run `just` for commands
+
+default:
+    @just --list
+
+# ─── Development ───────────────────────────────────────────────
+
+# Start development server
+dev:
+    pnpm dev
+
+# Build for production
+build:
+    pnpm build
+
+# Preview production build
+preview:
+    pnpm preview
+
+# Run type checking
+typecheck:
+    pnpm typecheck
+
+# ─── Component Testing (Histoire) ──────────────────────────────
+
+# Start Histoire dev server
+stories:
+    pnpm story:dev
+
+# Build Histoire
+stories-build:
+    pnpm story:build
+
+# Preview Histoire build
+stories-preview:
+    pnpm story:preview
+
+# ─── E2E Testing (Playwright) ──────────────────────────────────
+
+# Run E2E tests
+e2e:
+    pnpm test:e2e
+
+# Run E2E tests with UI
+e2e-ui:
+    pnpm test:e2e:ui
+
+# Run E2E tests in debug mode
+e2e-debug:
+    pnpm test:e2e --debug
+
+# Show Playwright report
+e2e-report:
+    pnpm exec playwright show-report

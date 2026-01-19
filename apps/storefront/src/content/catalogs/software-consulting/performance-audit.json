@@ -1,0 +1,8 @@
+{
+    "slug": "performance-audit",
+    "name": "Performance Audit",
+    "description": "In-depth performance analysis with profiling, bottleneck identification, and optimization recommendations. Includes written report.",
+    "price": 12500,
+    "sku": "PERF-AUDIT",
+    "facets": ["Consulting", "Performance"]
+}

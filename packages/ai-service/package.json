@@ -1,0 +1,37 @@
+{
+  "name": "@warp-mall/ai-service",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "test:evals": "tsx evals/run-evals.ts"
+  },
+  "dependencies": {
+    "@boundaryml/baml": "^0.75.0",
+    "@google/generative-ai": "^0.21.0",
+    "@hono/node-server": "^1.19.9",
+    "@warp-mall/baml": "workspace:*",
+    "@warp-mall/shared": "workspace:*",
+    "@warp-mall/weaviate": "workspace:*",
+    "cloudinary": "^2.9.0",
+    "hono": "^4.6.0",
+    "langfuse": "^3.38.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,114 @@
+# Fleet Deployment Template - Per-Tenant Directus Instance
+#
+# Usage:
+#   1. Copy this file: cp docker-compose.fleet.yml docker-compose.${TENANT_SLUG}.yml
+#   2. Create .env file from template: cp ../.env.fleet.template .env.${TENANT_SLUG}
+#   3. Edit environment variables in .env.${TENANT_SLUG}
+#   4. Start: docker compose -f docker-compose.${TENANT_SLUG}.yml --env-file .env.${TENANT_SLUG} up -d
+#
+# Or use the provisioning script:
+#   pnpm provision-tenant --slug=acme --type=fleet --package=service-projects
+#
+# Variables to customize:
+#   - TENANT_SLUG: Unique tenant identifier (e.g., "acme")
+#   - TENANT_DOMAIN: Tenant's domain (e.g., "acme.example.com")
+#   - EXTENSION_PACKAGE: service-fleet, service-booking, or service-projects
+#   - DIRECTUS_PORT: Port to expose (must be unique per tenant)
+
+services:
+  # Per-tenant Directus instance
+  directus-${TENANT_SLUG}:
+    image: directus/directus:11
+    container_name: directus-${TENANT_SLUG}
+    restart: unless-stopped
+    environment:
+      # Database (dedicated per tenant)
+      - DB_CLIENT=postgres
+      - DB_HOST=${DB_HOST:-postgres}
+      - DB_PORT=${DB_PORT:-5432}
+      - DB_DATABASE=directus_${TENANT_SLUG}
+      - DB_USER=${DB_USER:-directus}
+      - DB_PASSWORD=${DB_PASSWORD}
+      # Security (unique per tenant)
+      - KEY=${DIRECTUS_KEY}
+      - SECRET=${DIRECTUS_SECRET}
+      - ADMIN_EMAIL=admin@${TENANT_DOMAIN}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      # Cache (can share Redis, isolated by prefix)
+      - CACHE_ENABLED=true
+      - CACHE_STORE=redis
+      - REDIS_HOST=${REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - CACHE_NAMESPACE=${TENANT_SLUG}
+      # Public URL
+      - PUBLIC_URL=https://ops.${TENANT_DOMAIN}
+      # Extensions
+      - EXTENSIONS_PATH=/directus/extensions
+      - EXTENSIONS_AUTO_RELOAD=false
+      # Rate limiting
+      - RATE_LIMITER_ENABLED=true
+      - RATE_LIMITER_STORE=redis
+      - RATE_LIMITER_POINTS=100
+      - RATE_LIMITER_DURATION=1
+    volumes:
+      # Mount the appropriate extension package
+      - ../packages/directus-${EXTENSION_PACKAGE}:/directus/extensions/${EXTENSION_PACKAGE}:ro
+      # Persistent uploads per tenant
+      - directus_${TENANT_SLUG}_uploads:/directus/uploads
+    ports:
+      - "${DIRECTUS_PORT}:8055"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8055/server/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    labels:
+      # Traefik routing (optional - for reverse proxy setups)
+      - "traefik.enable=true"
+      - "traefik.http.routers.directus-${TENANT_SLUG}.rule=Host(`ops.${TENANT_DOMAIN}`)"
+      - "traefik.http.routers.directus-${TENANT_SLUG}.tls=true"
+      - "traefik.http.routers.directus-${TENANT_SLUG}.tls.certresolver=letsencrypt"
+      - "traefik.http.services.directus-${TENANT_SLUG}.loadbalancer.server.port=8055"
+      # Metadata
+      - "warp-mall.tenant=${TENANT_SLUG}"
+      - "warp-mall.package=${EXTENSION_PACKAGE}"
+
+  # Shared database (or can use tenant-specific)
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres-${TENANT_SLUG}
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${DB_USER:-directus}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=directus_${TENANT_SLUG}
+    volumes:
+      - postgres_${TENANT_SLUG}_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-directus}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Shared Redis (optional - can use external)
+  redis:
+    image: redis:7-alpine
+    container_name: redis-${TENANT_SLUG}
+    restart: unless-stopped
+    volumes:
+      - redis_${TENANT_SLUG}_data:/data
+
+volumes:
+  directus_${TENANT_SLUG}_uploads:
+  postgres_${TENANT_SLUG}_data:
+  redis_${TENANT_SLUG}_data:
+
+networks:
+  default:
+    name: warp-mall-${TENANT_SLUG}

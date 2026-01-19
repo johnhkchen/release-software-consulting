@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+
+// Placeholder products - will be fetched from API later
+const products = [
+  { slug: 'product-1', name: 'Product One', price: 29.99 },
+  { slug: 'product-2', name: 'Product Two', price: 49.99 },
+  { slug: 'product-3', name: 'Product Three', price: 19.99 },
+];
+---
+
+<BaseLayout title="Products - Warp Mall" description="Browse our product catalog">
+  <h1 class="text-3xl font-bold">Products</h1>
+  <p class="mt-2 text-muted-foreground">Browse our catalog</p>
+
+  <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {products.map((product) => (
+      <a href={`/products/${product.slug}`} class="block">
+        <Card class="transition-shadow hover:shadow-lg">
+          <CardHeader>
+            <div class="aspect-square rounded-md bg-muted"></div>
+          </CardHeader>
+          <CardContent>
+            <CardTitle class="text-lg">{product.name}</CardTitle>
+            <p class="mt-2 text-lg font-semibold">${product.price.toFixed(2)}</p>
+          </CardContent>
+        </Card>
+      </a>
+    ))}
+  </div>
+</BaseLayout>

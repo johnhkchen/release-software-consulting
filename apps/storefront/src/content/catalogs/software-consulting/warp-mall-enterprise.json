@@ -1,0 +1,8 @@
+{
+    "slug": "warp-mall-enterprise",
+    "name": "Warp Mall Enterprise Instance",
+    "description": "Full-stack agency platform with AI-powered storefront, headless commerce, and operational backend. Includes multi-tenant storefronts, product catalog management, AI chat assistant, and Directus operational backend for fleet, booking, or project management. Cloud deployment with dedicated support.",
+    "price": 5000000,
+    "sku": "WARP-ENT-001",
+    "facets": ["Enterprise", "Platform"]
+}

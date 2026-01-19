@@ -1,0 +1,136 @@
+{
+  "collection": "pickup_points",
+  "display_name": "Pickup Points",
+  "icon": "location_on",
+  "fields": {
+    "address_line1": {
+      "type": "string",
+      "required": true,
+      "note": "Street address"
+    },
+    "address_line2": {
+      "type": "string",
+      "note": "Apartment, suite, unit, etc."
+    },
+    "city": {
+      "type": "string",
+      "required": true
+    },
+    "state": {
+      "type": "string",
+      "required": true
+    },
+    "postal_code": {
+      "type": "string",
+      "required": true
+    },
+    "customer_name": {
+      "type": "string",
+      "required": true
+    },
+    "customer_phone": {
+      "type": "string",
+      "required": true
+    },
+    "customer_email": {
+      "type": "string"
+    },
+    "pickup_type": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["junk_removal", "appliance", "furniture", "yard_waste", "construction", "electronics", "mixed"],
+      "note": "Type of pickup"
+    },
+    "estimated_volume_cubic_ft": {
+      "type": "integer",
+      "note": "Estimated volume in cubic feet"
+    },
+    "item_description": {
+      "type": "text",
+      "note": "Description of items to pick up"
+    },
+    "special_instructions": {
+      "type": "text",
+      "note": "Access instructions, gate codes, etc."
+    }
+  },
+  "runtime_fields": {
+    "location": {
+      "type": "geometry.Point",
+      "note": "Geocoded location for mapping"
+    },
+    "requested_date": {
+      "type": "date",
+      "note": "Customer requested date"
+    },
+    "requested_time_window": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["morning", "afternoon", "anytime"],
+      "default": "anytime",
+      "note": "Preferred time window"
+    },
+    "stop_order": {
+      "type": "integer",
+      "note": "Order of this stop in the route"
+    },
+    "estimated_arrival": {
+      "type": "datetime",
+      "note": "Estimated arrival time"
+    },
+    "estimated_duration_minutes": {
+      "type": "integer",
+      "default": 30,
+      "note": "Estimated time at this stop"
+    },
+    "status": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["pending", "scheduled", "en_route", "arrived", "completed", "skipped", "cancelled"],
+      "default": "pending",
+      "note": "Pickup status"
+    },
+    "actual_arrival": {
+      "type": "datetime",
+      "note": "When driver actually arrived"
+    },
+    "actual_departure": {
+      "type": "datetime",
+      "note": "When driver left this stop"
+    },
+    "completion_notes": {
+      "type": "text",
+      "note": "Notes from completion"
+    },
+    "before_photos": {
+      "type": "json",
+      "note": "Array of photo URLs before pickup"
+    },
+    "after_photos": {
+      "type": "json",
+      "note": "Array of photo URLs after pickup"
+    },
+    "actual_volume_cubic_ft": {
+      "type": "integer",
+      "note": "Actual volume picked up"
+    },
+    "price_adjustment": {
+      "type": "float",
+      "note": "Price adjustment from estimate"
+    },
+    "price_adjustment_reason": {
+      "type": "text",
+      "note": "Reason for price adjustment"
+    },
+    "vendure_order_id": {
+      "type": "string",
+      "note": "Associated Vendure order ID"
+    }
+  },
+  "relations": {
+    "route": {
+      "collection": "routes",
+      "type": "M2O"
+    }
+  }
+}

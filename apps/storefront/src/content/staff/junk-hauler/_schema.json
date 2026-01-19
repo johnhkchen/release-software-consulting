@@ -1,0 +1,48 @@
+{
+  "collection": "staff",
+  "display_name": "Staff",
+  "icon": "person",
+  "fields": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "role": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["driver", "helper", "dispatcher", "manager"]
+    },
+    "phone": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "license_type": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["CDL-A", "CDL-B", "standard", "none"],
+      "note": "Required for truck operation"
+    }
+  },
+  "runtime_fields": {
+    "status": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["available", "on_job", "break", "off_duty", "vacation"],
+      "default": "available"
+    },
+    "current_location": {
+      "type": "geometry.Point"
+    },
+    "shift_start": {
+      "type": "time"
+    },
+    "shift_end": {
+      "type": "time"
+    },
+    "notes": {
+      "type": "text"
+    }
+  }
+}

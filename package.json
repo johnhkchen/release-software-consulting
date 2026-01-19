@@ -1,0 +1,41 @@
+{
+  "name": "warp-mall",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.26.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "test": "turbo test",
+    "test:scripts": "vitest run --config scripts/vitest.config.ts",
+    "lint": "turbo lint",
+    "clean": "turbo clean && rm -rf node_modules",
+    "typecheck": "turbo typecheck",
+    "changeset": "changeset",
+    "version": "changeset version",
+    "release": "changeset publish",
+    "keystatic": "pnpm --filter=storefront keystatic",
+    "upload-results": "npx tsx scripts/upload-test-results.ts",
+    "analyze-trace": "npx tsx scripts/analyze-cep-trace.ts",
+    "sync-directus": "npx tsx scripts/sync-directus.ts"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.29.8",
+    "@clack/prompts": "^0.11.0",
+    "@types/minimatch": "^6.0.0",
+    "langfuse": "^3.38.6",
+    "minimatch": "^10.1.1",
+    "picocolors": "^1.1.1",
+    "tsx": "^4.19.0",
+    "turbo": "^2.3.0",
+    "typescript": "^5.7.0",
+    "vitest": "^4.0.17"
+  },
+  "dependencies": {
+    "@directus/sdk": "^21.0.0",
+    "glob": "^13.0.0"
+  }
+}

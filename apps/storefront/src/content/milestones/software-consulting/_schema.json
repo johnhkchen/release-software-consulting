@@ -1,0 +1,52 @@
+{
+  "collection": "milestones",
+  "display_name": "Milestones",
+  "icon": "flag",
+  "fields": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "note": "Milestone name (e.g., 'Instance Live')"
+    },
+    "description": {
+      "type": "text",
+      "note": "What this milestone represents"
+    }
+  },
+  "runtime_fields": {
+    "status": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["pending", "in_progress", "completed", "blocked", "skipped"],
+      "default": "pending",
+      "note": "Milestone status"
+    },
+    "due_date": {
+      "type": "date",
+      "note": "Target completion date"
+    },
+    "completed_at": {
+      "type": "datetime",
+      "note": "When milestone was completed"
+    },
+    "sort_order": {
+      "type": "integer",
+      "default": 0,
+      "note": "Order in milestone list"
+    },
+    "notes": {
+      "type": "text",
+      "note": "Progress notes or blockers"
+    },
+    "created_at": {
+      "type": "datetime",
+      "note": "When milestone was created"
+    }
+  },
+  "relations": {
+    "project": {
+      "collection": "projects",
+      "type": "M2O"
+    }
+  }
+}

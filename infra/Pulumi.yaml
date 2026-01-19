@@ -1,0 +1,48 @@
+# Warp Mall Infrastructure
+#
+# This Pulumi project manages infrastructure for ejected Warp Mall stores.
+# Each stack (dev, prod) provisions a complete deployment environment.
+#
+# @see docs/active/specs/CEP-023-release-pipeline.md
+#
+# Usage:
+#   cd infra/railway && pulumi up --stack=dev
+#   cd infra/cloudflare && pulumi up --stack=dev
+
+name: warp-mall-infra
+runtime: nodejs
+description: Infrastructure for Warp Mall ejected stores
+
+config:
+  # Required configuration
+  slug:
+    type: string
+    description: Client slug (lowercase, no spaces, e.g., "devsolutions")
+
+  domain:
+    type: string
+    description: Primary domain for the storefront (e.g., "devsolutions.example.com")
+
+  template:
+    type: string
+    description: Template ID (software-consulting, hair-salon, junk-hauler, etc.)
+
+  # GitHub configuration (for Cloudflare Pages)
+  githubOwner:
+    type: string
+    description: GitHub organization or user owning the repository
+
+  githubRepo:
+    type: string
+    description: GitHub repository name
+
+  # Secrets (set via `pulumi config set --secret`)
+  # - cloudflareAccountId: Cloudflare account ID
+  # - cloudflareApiToken: Cloudflare API token with Pages permissions
+  # - cloudflareZoneId: (Optional) Zone ID for DNS management
+  # - railwayToken: Railway API token
+  # - vendureAdminApiKey: Vendure admin API key
+  # - vendureSuperadminPassword: Vendure superadmin password
+  # - directusAdminEmail: Directus admin email
+  # - directusAdminPassword: Directus admin password
+  # - directusSecretKey: Directus secret key for token signing

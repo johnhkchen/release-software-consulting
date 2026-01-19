@@ -1,0 +1,8 @@
+{
+    "slug": "team-training",
+    "name": "Team Training Workshop",
+    "description": "Custom training workshop for your development team. Topics include best practices, new technologies, and team processes. Half-day session.",
+    "price": 25000,
+    "sku": "TEAM-TRAIN",
+    "facets": ["Consulting", "Training"]
+}

@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const { code } = Astro.params;
+
+// Note: In a full implementation, we would fetch order details from Vendure
+// using the order code. For now, we just display the confirmation.
+---
+
+<BaseLayout title={`Order ${code} - Warp Mall`} description="Order confirmation">
+  <div class="max-w-2xl mx-auto text-center py-12">
+    <div class="w-20 h-20 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+      <svg class="w-10 h-10 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+      </svg>
+    </div>
+
+    <h1 class="text-3xl font-bold mb-4">Thank You!</h1>
+    <p class="text-lg text-muted-foreground mb-6">
+      Your order has been confirmed and is being processed.
+    </p>
+
+    <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-6 mb-8">
+      <p class="text-sm text-muted-foreground mb-2">Order Code</p>
+      <p class="text-2xl font-mono font-bold text-primary">{code}</p>
+    </div>
+
+    <p class="text-sm text-muted-foreground mb-8">
+      A confirmation email will be sent to your email address with the order details.
+    </p>
+
+    <a
+      href="/"
+      class="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground shadow hover:bg-primary/90 h-11 px-8"
+    >
+      Continue Shopping
+    </a>
+  </div>
+</BaseLayout>

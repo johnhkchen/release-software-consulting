@@ -1,0 +1,28 @@
+{
+    "id": "software-consulting",
+    "vendureChannel": "software-consulting",
+    "name": "DevSolutions",
+    "tagline": "Building the future, one line of code at a time",
+    "description": "Expert software consulting for web, mobile, and cloud solutions.",
+    "branding": {
+        "primaryColor": "#1565C0",
+        "accentColor": "#90CAF9"
+    },
+    "features": {
+        "recipes": false,
+        "chat": true,
+        "reviews": false,
+        "wishlist": false
+    },
+    "ai": {
+        "productNoun": "service",
+        "productNounPlural": "services",
+        "searchPlaceholder": "Search by technology or service...",
+        "supportCategories": [
+            "consultation",
+            "expertise",
+            "pricing",
+            "methodology"
+        ]
+    }
+}

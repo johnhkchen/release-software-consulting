@@ -1,0 +1,7 @@
+{
+  "store": "software-consulting",
+  "version": "1.1",
+  "productCount": 9,
+  "categories": ["architecture", "performance", "security", "training", "devops", "assessment", "development", "enterprise", "platform"],
+  "lastUpdated": "2026-01-18"
+}

@@ -1,0 +1,10 @@
+{
+  "company_name": "Beta Industries",
+  "contact_name": "John Doe",
+  "contact_email": "john.doe@beta-industries.example",
+  "contact_phone": "+1 (555) 987-6543",
+  "website": "https://beta-industries.example",
+  "industry": "manufacturing",
+  "company_size": "201-500",
+  "address": "456 Industrial Blvd\nAustin, TX 78701"
+}

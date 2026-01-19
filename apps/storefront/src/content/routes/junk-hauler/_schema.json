@@ -1,0 +1,90 @@
+{
+  "collection": "routes",
+  "display_name": "Routes",
+  "icon": "route",
+  "fields": {
+    "name": {
+      "type": "string",
+      "required": true,
+      "note": "Route name (e.g., 'Monday Downtown', 'Weekly Suburbs')"
+    },
+    "description": {
+      "type": "text",
+      "note": "Route description or special instructions"
+    },
+    "zone": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["downtown", "suburbs", "industrial", "residential", "mixed"],
+      "note": "Service zone for this route"
+    }
+  },
+  "runtime_fields": {
+    "scheduled_date": {
+      "type": "date",
+      "required": true,
+      "note": "Date this route is scheduled"
+    },
+    "scheduled_start": {
+      "type": "time",
+      "note": "Planned start time"
+    },
+    "scheduled_end": {
+      "type": "time",
+      "note": "Planned end time"
+    },
+    "status": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["draft", "scheduled", "in_progress", "completed", "cancelled"],
+      "default": "draft",
+      "note": "Route status"
+    },
+    "estimated_duration_minutes": {
+      "type": "integer",
+      "note": "Estimated total duration in minutes"
+    },
+    "actual_start_time": {
+      "type": "datetime",
+      "note": "When the route actually started"
+    },
+    "actual_end_time": {
+      "type": "datetime",
+      "note": "When the route was completed"
+    },
+    "actual_duration_minutes": {
+      "type": "integer",
+      "note": "Actual duration in minutes"
+    },
+    "optimized_path": {
+      "type": "geometry.LineString",
+      "note": "Optimized route path (GeoJSON)"
+    },
+    "total_distance_miles": {
+      "type": "float",
+      "note": "Total route distance in miles"
+    },
+    "dispatcher_notes": {
+      "type": "text",
+      "note": "Notes from the dispatcher"
+    },
+    "driver_notes": {
+      "type": "text",
+      "note": "Notes from the driver"
+    }
+  },
+  "relations": {
+    "assigned_vehicle": {
+      "collection": "vehicles",
+      "type": "M2O"
+    },
+    "assigned_driver": {
+      "collection": "staff",
+      "type": "M2O"
+    },
+    "assigned_helper": {
+      "collection": "staff",
+      "type": "M2O"
+    }
+  }
+}

@@ -1,0 +1,152 @@
+# AI-Native Code Review Pipeline
+# S06-003: Uses BAML + Claude to review PRs
+#
+# Triggered on PR creation and updates
+# Posts review as PR comment
+
+name: AI Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    name: AI Review
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get diff
+        id: diff
+        run: |
+          # Get diff between PR branch and base
+          DIFF=$(git diff origin/${{ github.base_ref }}...HEAD)
+          # Save to file to avoid escaping issues
+          echo "$DIFF" > /tmp/diff.txt
+          # Check if there are changes
+          if [ -z "$DIFF" ]; then
+            echo "empty=true" >> $GITHUB_OUTPUT
+          else
+            echo "empty=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Setup Dagger
+        if: steps.diff.outputs.empty == 'false'
+        uses: dagger/dagger-for-github@v7
+        with:
+          version: "latest"
+
+      - name: Run AI Review
+        if: steps.diff.outputs.empty == 'false'
+        id: review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          # Run Dagger review function
+          RESULT=$(dagger call review \
+            --source=. \
+            --diff="$(cat /tmp/diff.txt)" \
+            --anthropic-api-key=env:ANTHROPIC_API_KEY)
+
+          # Save result to file for next step
+          echo "$RESULT" > /tmp/review.json
+
+          # Parse approval status
+          APPROVE=$(echo "$RESULT" | jq -r '.approve')
+          echo "approve=$APPROVE" >> $GITHUB_OUTPUT
+
+      - name: Format Review Comment
+        if: steps.diff.outputs.empty == 'false'
+        id: format
+        run: |
+          # Format review result as markdown
+          RESULT=$(cat /tmp/review.json)
+
+          SUMMARY=$(echo "$RESULT" | jq -r '.summary')
+          APPROVE=$(echo "$RESULT" | jq -r '.approve')
+
+          # Build comment
+          {
+            echo "## AI Code Review"
+            echo ""
+            if [ "$APPROVE" = "true" ]; then
+              echo "**Status**: Approved"
+            else
+              echo "**Status**: Changes Requested"
+            fi
+            echo ""
+            echo "### Summary"
+            echo "$SUMMARY"
+            echo ""
+
+            # Issues
+            ISSUES=$(echo "$RESULT" | jq -r '.issues')
+            if [ "$ISSUES" != "[]" ]; then
+              echo "### Issues"
+              echo ""
+              echo "$RESULT" | jq -r '.issues[] | "- **\(.severity)** [\(.file)\(if .line then ":\(.line)" else "" end)]: \(.message)"'
+              echo ""
+            fi
+
+            # Suggestions
+            SUGGESTIONS=$(echo "$RESULT" | jq -r '.suggestions')
+            if [ "$SUGGESTIONS" != "[]" ]; then
+              echo "### Suggestions"
+              echo ""
+              echo "$RESULT" | jq -r '.suggestions[] | "<details>\n<summary>\(.file)\(if .line then ":\(.line)" else "" end)</summary>\n\n\(.rationale)\n\n```suggestion\n\(.proposed)\n```\n</details>"'
+              echo ""
+            fi
+
+            echo "---"
+            echo "*Powered by BAML + Claude*"
+          } > /tmp/comment.md
+
+      - name: Post Review Comment
+        if: steps.diff.outputs.empty == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const comment = fs.readFileSync('/tmp/comment.md', 'utf8');
+
+            // Find existing review comment
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+
+            const existingComment = comments.find(c =>
+              c.body.includes('## AI Code Review') &&
+              c.user.type === 'Bot'
+            );
+
+            if (existingComment) {
+              // Update existing comment
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existingComment.id,
+                body: comment,
+              });
+            } else {
+              // Create new comment
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: comment,
+              });
+            }
+
+      - name: Skip - No Changes
+        if: steps.diff.outputs.empty == 'true'
+        run: echo "No changes to review"

@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Badge } from '../components/ui/badge';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+const stores = await getCollection('stores');
+---
+
+<BaseLayout title="Warp Mall - Home" description="Welcome to Warp Mall, your AI-powered shopping destination">
+  <section class="py-12 text-center">
+    <h1 class="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl mb-4">
+      Welcome to Warp Mall
+    </h1>
+    <p class="mx-auto mt-2 max-w-2xl text-lg text-muted-foreground mb-12">
+      Explore our diverse collection of AI-powered specialty shops.
+    </p>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 px-4 md:px-6">
+      {stores.map((store: CollectionEntry<'stores'>) => (
+        <a href={`/stores/${store.id}`} class="block group">
+          <Card class="h-full transition-all group-hover:shadow-lg group-hover:-translate-y-1 text-left relative overflow-hidden">
+            <div 
+              class="absolute top-0 left-0 w-full h-1" 
+              style={`background-color: ${store.data.branding.primaryColor}`}
+            ></div>
+            <CardHeader>
+              <CardTitle class="text-xl">{store.data.name}</CardTitle>
+              <p class="text-sm font-medium opacity-80" style={`color: ${store.data.branding.primaryColor}`}>
+                {store.data.tagline}
+              </p>
+            </CardHeader>
+            <CardContent>
+              <p class="text-muted-foreground">{store.data.description}</p>
+              <div class="mt-4 flex flex-wrap gap-2">
+                {store.data.features.recipes && <Badge variant="secondary" class="text-xs">Recipes</Badge>}
+                {store.data.features.chat && <Badge variant="secondary" class="text-xs">AI Chat</Badge>}
+                {store.data.features.reviews && <Badge variant="secondary" class="text-xs">Reviews</Badge>}
+              </div>
+            </CardContent>
+          </Card>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

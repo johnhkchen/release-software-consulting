@@ -1,0 +1,33 @@
+{
+  "version": "v0.1.0",
+  "template": "software-consulting",
+  "slug": "software-consulting",
+  "ejected_at": "2026-01-19T22:01:55.341Z",
+  "template_remote": "https://github.com/warp-mall/release-software-consulting.git",
+  "zones": {
+    "template": [
+      "apps/**",
+      "packages/**",
+      "scripts/**",
+      "docker/**",
+      "infra/**",
+      "dagger/**",
+      "justfile",
+      "turbo.json",
+      "package.json",
+      "pnpm-workspace.yaml",
+      "pnpm-lock.yaml",
+      "tsconfig.json",
+      ".github/**"
+    ],
+    "client": [
+      "apps/storefront/src/content/**",
+      "config/branding/**",
+      "public/assets/**",
+      "Pulumi.*.yaml",
+      ".env.local",
+      ".warp-release.json"
+    ]
+  },
+  "extensionPackage": "service-projects"
+}

@@ -1,0 +1,8 @@
+{
+    "slug": "ci-cd-setup",
+    "name": "CI/CD Pipeline Setup",
+    "description": "Design and implement automated CI/CD pipelines with testing, deployment automation, and monitoring integration.",
+    "price": 18000,
+    "sku": "CICD-SETUP",
+    "facets": ["Consulting", "DevOps"]
+}

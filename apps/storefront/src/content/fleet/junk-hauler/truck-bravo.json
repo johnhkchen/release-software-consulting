@@ -1,0 +1,8 @@
+{
+  "name": "Truck Bravo",
+  "capacity_cubic_ft": 450,
+  "license_plate": "HAU-5678",
+  "vehicle_type": "truck",
+  "year": 2021,
+  "make_model": "Ford F-450 Box Truck"
+}

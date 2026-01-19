@@ -1,0 +1,10 @@
+{
+  "company_name": "Acme Corporation",
+  "contact_name": "Jane Smith",
+  "contact_email": "jane.smith@acme-corp.example",
+  "contact_phone": "+1 (555) 123-4567",
+  "website": "https://acme-corp.example",
+  "industry": "technology",
+  "company_size": "51-200",
+  "address": "123 Innovation Drive\nSan Francisco, CA 94105"
+}

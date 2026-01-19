@@ -1,0 +1,24 @@
+{
+  "name": "@warp-mall/baml",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "./baml_client/baml_client/index.js",
+  "types": "./baml_client/baml_client/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./baml_client/baml_client/index.d.ts",
+      "import": "./baml_client/baml_client/index.js"
+    }
+  },
+  "scripts": {
+    "generate": "baml-cli generate",
+    "test": "echo 'Run baml-cli dev to test interactively'",
+    "dev": "baml-cli dev --preview"
+  },
+  "dependencies": {
+    "@boundaryml/baml": "^0.75.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}

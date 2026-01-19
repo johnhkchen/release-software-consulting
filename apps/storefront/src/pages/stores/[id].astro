@@ -1,0 +1,195 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SearchableProductGrid from '../../components/search/SearchableProductGrid.svelte';
+import { getProductsForChannel, toGridProducts, type GridProduct } from '../../lib/vendure';
+
+// Get store from URL param
+const { id } = Astro.params;
+const store = await getEntry('stores', id!);
+
+// Handle missing store
+if (!store) {
+  return Astro.redirect('/404');
+}
+
+// Get channel token from store config (defaults to store ID)
+const channelToken = store.data.vendureChannel || id;
+
+// Fetch products from Vendure (scoped to this store's channel)
+let products: GridProduct[] = [];
+try {
+  const vendureProducts = await getProductsForChannel(channelToken, 100);
+  products = toGridProducts(vendureProducts.items);
+} catch (error) {
+  console.warn(`Failed to fetch products from Vendure channel "${channelToken}", falling back to empty list:`, error);
+}
+
+const { name, tagline, description, branding, features, ai } = store.data;
+---
+
+<BaseLayout title={`${name} - Warp Mall`} description={description}>
+  <div class="relative" style={`--store-primary: ${branding.primaryColor}; --store-accent: ${branding.accentColor}`}>
+
+    <!-- Hero Section -->
+    <section
+      class="w-full py-16 md:py-24 lg:py-32 relative overflow-hidden"
+      style={`background: linear-gradient(135deg, ${branding.primaryColor}15 0%, ${branding.accentColor}15 100%)`}
+    >
+      <!-- Decorative elements -->
+      <div
+        class="absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-20 blur-3xl"
+        style={`background: ${branding.primaryColor}`}
+      ></div>
+      <div
+        class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full opacity-15 blur-3xl"
+        style={`background: ${branding.accentColor}`}
+      ></div>
+
+      <div class="container px-4 md:px-6 relative z-10">
+        <div class="flex flex-col items-center justify-center space-y-6 text-center">
+          <div class="space-y-4">
+            <h1
+              class="text-4xl font-bold tracking-tighter sm:text-5xl lg:text-6xl"
+              style={`color: ${branding.primaryColor}`}
+            >
+              {name}
+            </h1>
+            <p class="max-w-[700px] text-lg md:text-xl text-muted-foreground">
+              {tagline}
+            </p>
+          </div>
+          <a
+            href="#products"
+            class="inline-flex items-center justify-center px-8 py-3 rounded-full text-white font-medium transition-all hover:scale-105 hover:shadow-lg"
+            style={`background: ${branding.primaryColor}`}
+          >
+            Browse {ai.productNounPlural}
+            <svg class="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container px-4 md:px-6 py-12">
+
+      <!-- About & Features Grid -->
+      <div class="grid gap-8 lg:grid-cols-2 items-start mb-16">
+        <div class="space-y-4">
+          <h2 class="text-2xl font-bold">About Us</h2>
+          <p class="text-muted-foreground text-lg leading-relaxed">{description}</p>
+        </div>
+        <div
+          class="p-6 rounded-2xl border-2"
+          style={`border-color: ${branding.primaryColor}20; background: ${branding.primaryColor}05`}
+        >
+          <h2 class="text-xl font-bold mb-4">Features</h2>
+          <ul class="grid grid-cols-2 gap-4">
+            {features.recipes && (
+              <li class="flex items-center gap-3">
+                <span
+                  class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm"
+                  style={`background: ${branding.primaryColor}`}
+                >✓</span>
+                <span class="font-medium">Recipes</span>
+              </li>
+            )}
+            {features.chat && (
+              <li class="flex items-center gap-3">
+                <span
+                  class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm"
+                  style={`background: ${branding.primaryColor}`}
+                >✓</span>
+                <span class="font-medium">AI Chat Support</span>
+              </li>
+            )}
+            {features.reviews && (
+              <li class="flex items-center gap-3">
+                <span
+                  class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm"
+                  style={`background: ${branding.primaryColor}`}
+                >✓</span>
+                <span class="font-medium">Customer Reviews</span>
+              </li>
+            )}
+            {features.wishlist && (
+              <li class="flex items-center gap-3">
+                <span
+                  class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm"
+                  style={`background: ${branding.primaryColor}`}
+                >✓</span>
+                <span class="font-medium">Wishlist</span>
+              </li>
+            )}
+          </ul>
+        </div>
+      </div>
+
+      <!-- AI Assistant Banner -->
+      <div
+        class="mb-16 p-8 rounded-2xl relative overflow-hidden"
+        style={`background: linear-gradient(135deg, ${branding.primaryColor}10 0%, ${branding.accentColor}10 100%); border: 1px solid ${branding.primaryColor}20`}
+      >
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-3">
+            <span
+              class="w-10 h-10 rounded-full flex items-center justify-center text-white text-lg"
+              style={`background: ${branding.primaryColor}`}
+            >🤖</span>
+            <h3 class="text-xl font-bold">Need help?</h3>
+          </div>
+          <p class="text-muted-foreground mb-4 max-w-2xl">
+            Our AI assistant can help you find the perfect {ai.productNoun}.
+            Try asking: <span class="italic font-medium">"{ai.searchPlaceholder}"</span>
+          </p>
+          <div class="flex flex-wrap gap-2">
+            {ai.supportCategories.map((cat: string) => (
+              <span
+                class="px-4 py-1.5 rounded-full text-sm font-medium"
+                style={`background: ${branding.primaryColor}; color: white`}
+              >
+                {cat}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Products Section -->
+      <div id="products" class="space-y-8 scroll-mt-8">
+        <div class="flex items-center justify-between">
+          <h2 class="text-3xl font-bold tracking-tighter">
+            Our {ai.productNounPlural}
+          </h2>
+          {products.length > 0 && (
+            <span class="text-muted-foreground">
+              {products.length} {products.length === 1 ? ai.productNoun : ai.productNounPlural}
+            </span>
+          )}
+        </div>
+
+        {products.length > 0 ? (
+          <SearchableProductGrid
+            products={products}
+            storeId={store.id}
+            productNounPlural={ai.productNounPlural}
+            allowGeneration={true}
+            apiBaseUrl={import.meta.env.PUBLIC_AI_SERVICE_URL || 'http://localhost:3001'}
+            client:only="svelte"
+          />
+        ) : (
+          <div class="text-center py-16 rounded-2xl bg-muted/50">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center text-2xl">
+              📦
+            </div>
+            <p class="text-muted-foreground text-lg">No products currently available.</p>
+            <p class="text-sm text-muted-foreground mt-2">Check back soon for new arrivals!</p>
+          </div>
+        )}
+      </div>
+
+    </div>
+  </div>
+</BaseLayout>

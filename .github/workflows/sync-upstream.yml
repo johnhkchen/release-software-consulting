@@ -1,0 +1,209 @@
+# Sync Upstream Template
+#
+# Fetches updates from the template repository and creates a PR
+# for merging. This enables ejected repos to receive updates
+# via git merge from versioned template branches.
+#
+# @see docs/active/specs/CEP-023-release-pipeline.md
+# @see docs/active/tickets/S26-005-railway-cloudflare-config.md
+
+name: Sync Upstream Template
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Template version to merge (e.g., v0.2.0)'
+        required: true
+        type: string
+  schedule:
+    # Check for updates weekly (Monday at 9am UTC)
+    - cron: '0 9 * * 1'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check-for-updates:
+    name: Check for Updates
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule'
+    outputs:
+      has_updates: ${{ steps.check.outputs.has_updates }}
+      latest_version: ${{ steps.check.outputs.latest_version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Add Template Remote
+        run: |
+          git remote add template ${{ vars.TEMPLATE_REMOTE }} || true
+          git fetch template --tags
+
+      - name: Check for New Versions
+        id: check
+        run: |
+          # Get current version from .warp-release.json
+          CURRENT=$(jq -r '.version' .warp-release.json 2>/dev/null || echo "0.0.0")
+          echo "Current version: $CURRENT"
+
+          # Get latest tag from template
+          LATEST=$(git tag -l 'v*' --sort=-v:refname | head -n1)
+          echo "Latest template version: $LATEST"
+
+          if [ -z "$LATEST" ]; then
+            echo "has_updates=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          # Compare versions (strip 'v' prefix for comparison)
+          CURRENT_NUM="${CURRENT#v}"
+          LATEST_NUM="${LATEST#v}"
+
+          if [ "$LATEST_NUM" != "$CURRENT_NUM" ]; then
+            echo "has_updates=true" >> $GITHUB_OUTPUT
+            echo "latest_version=$LATEST" >> $GITHUB_OUTPUT
+          else
+            echo "has_updates=false" >> $GITHUB_OUTPUT
+          fi
+
+  sync:
+    name: Sync Template
+    runs-on: ubuntu-latest
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'schedule' && needs.check-for-updates.outputs.has_updates == 'true')
+    needs: [check-for-updates]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Determine Version
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            echo "version=${{ github.event.inputs.version }}" >> $GITHUB_OUTPUT
+          else
+            echo "version=${{ needs.check-for-updates.outputs.latest_version }}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Add Template Remote
+        run: |
+          git remote add template ${{ vars.TEMPLATE_REMOTE }} || true
+          git fetch template --tags
+
+      - name: Create Sync Branch
+        id: branch
+        run: |
+          BRANCH="sync/template-${{ steps.version.outputs.version }}"
+          echo "branch=$BRANCH" >> $GITHUB_OUTPUT
+
+          # Check if branch already exists
+          if git show-ref --verify --quiet "refs/heads/$BRANCH"; then
+            echo "Branch $BRANCH already exists, deleting..."
+            git branch -D "$BRANCH"
+          fi
+
+          git checkout -b "$BRANCH"
+
+      - name: Merge Template Version
+        id: merge
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          echo "Merging template version: $VERSION"
+
+          # Attempt merge
+          if git merge "template/$VERSION" --no-edit; then
+            echo "merge_status=success" >> $GITHUB_OUTPUT
+          else
+            # Handle conflicts
+            echo "merge_status=conflicts" >> $GITHUB_OUTPUT
+
+            # List conflicting files
+            git diff --name-only --diff-filter=U > /tmp/conflicts.txt
+            echo "Conflicting files:"
+            cat /tmp/conflicts.txt
+          fi
+
+      - name: Push Branch
+        if: steps.merge.outputs.merge_status == 'success'
+        run: |
+          git push origin "${{ steps.branch.outputs.branch }}" --force
+
+      - name: Create Pull Request
+        if: steps.merge.outputs.merge_status == 'success'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: ${{ steps.branch.outputs.branch }}
+          title: "chore: sync template ${{ steps.version.outputs.version }}"
+          body: |
+            ## Template Update
+
+            Automated sync from upstream template.
+
+            **Version**: `${{ steps.version.outputs.version }}`
+            **Template**: `${{ vars.TEMPLATE_REMOTE }}`
+
+            ## Checklist
+
+            - [ ] Review infrastructure changes in `infra/`
+            - [ ] Run `pulumi preview` to check for drift
+            - [ ] Test locally before merging
+            - [ ] Verify no client-owned files were modified
+
+            ## Zone Contract
+
+            Template updates should only modify **template-owned** paths:
+            - `apps/` (except `apps/storefront/src/content/`)
+            - `packages/`
+            - `scripts/`
+            - `docker/`
+            - `infra/`
+            - `dagger/`
+
+            **Client-owned** paths should remain untouched:
+            - `apps/storefront/src/content/`
+            - `config/branding/`
+            - `public/assets/`
+            - `Pulumi.*.yaml`
+
+            ---
+            *Generated by [Sync Upstream Template](.github/workflows/sync-upstream.yml)*
+          labels: |
+            dependencies
+            infrastructure
+            automated
+          draft: false
+
+      - name: Report Conflicts
+        if: steps.merge.outputs.merge_status == 'conflicts'
+        run: |
+          echo "::warning::Merge conflicts detected. Manual resolution required."
+          echo ""
+          echo "Conflicting files:"
+          cat /tmp/conflicts.txt
+          echo ""
+          echo "To resolve manually:"
+          echo "  git fetch origin"
+          echo "  git checkout ${{ steps.branch.outputs.branch }}"
+          echo "  git merge template/${{ steps.version.outputs.version }}"
+          echo "  # Resolve conflicts..."
+          echo "  git add ."
+          echo "  git commit"
+          echo "  git push origin ${{ steps.branch.outputs.branch }}"
+          exit 1

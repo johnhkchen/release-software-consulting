@@ -1,0 +1,8 @@
+{
+  "name": "Truck Alpha",
+  "capacity_cubic_ft": 450,
+  "license_plate": "HAU-1234",
+  "vehicle_type": "truck",
+  "year": 2022,
+  "make_model": "Ford F-450 Box Truck"
+}

@@ -1,0 +1,8 @@
+{
+    "slug": "mvp-development",
+    "name": "MVP Development Sprint",
+    "description": "Two-week sprint to build a minimum viable product. Includes planning, development, testing, and deployment. Up to 80 hours.",
+    "price": 80000,
+    "sku": "MVP-DEV",
+    "facets": ["Development", "Sprint"]
+}

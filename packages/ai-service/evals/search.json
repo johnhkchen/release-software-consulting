@@ -1,0 +1,270 @@
+{
+  "$schema": "./schema.json",
+  "name": "ProductSearch Evaluations",
+  "description": "Eval dataset for the ProductSearch BAML function - tests natural language to structured search intent parsing",
+  "function": "ProductSearch",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "search-001",
+      "name": "Simple keyword search",
+      "category": "happy_path",
+      "input": {
+        "query": "ramen noodles"
+      },
+      "expected": {
+        "query_contains": ["ramen", "noodle"],
+        "filters": null,
+        "sort_by": "Relevance"
+      }
+    },
+    {
+      "id": "search-002",
+      "name": "Search with category inference",
+      "category": "happy_path",
+      "input": {
+        "query": "spicy instant ramen"
+      },
+      "expected": {
+        "query_contains": ["spicy", "ramen"],
+        "filters": {
+          "category": "noodles"
+        }
+      }
+    },
+    {
+      "id": "search-003",
+      "name": "Search with max price filter",
+      "category": "filter",
+      "input": {
+        "query": "noodles under $10"
+      },
+      "expected": {
+        "query_contains": ["noodle"],
+        "filters": {
+          "maxPrice": 10
+        }
+      }
+    },
+    {
+      "id": "search-004",
+      "name": "Search with min price filter",
+      "category": "filter",
+      "input": {
+        "query": "premium sauces over $15"
+      },
+      "expected": {
+        "query_contains": ["sauce"],
+        "filters": {
+          "minPrice": 15
+        }
+      }
+    },
+    {
+      "id": "search-005",
+      "name": "Search with price range",
+      "category": "filter",
+      "input": {
+        "query": "ramen between $5 and $12"
+      },
+      "expected": {
+        "query_contains": ["ramen"],
+        "filters": {
+          "minPrice": 5,
+          "maxPrice": 12
+        }
+      }
+    },
+    {
+      "id": "search-006",
+      "name": "Search with sort by price ascending",
+      "category": "sort",
+      "input": {
+        "query": "cheapest noodles"
+      },
+      "expected": {
+        "query_contains": ["noodle"],
+        "sort_by": "PriceAsc"
+      }
+    },
+    {
+      "id": "search-007",
+      "name": "Search with sort by price descending",
+      "category": "sort",
+      "input": {
+        "query": "most expensive sauces"
+      },
+      "expected": {
+        "query_contains": ["sauce"],
+        "sort_by": "PriceDesc"
+      }
+    },
+    {
+      "id": "search-008",
+      "name": "Search with newest sort",
+      "category": "sort",
+      "input": {
+        "query": "new arrivals"
+      },
+      "expected": {
+        "sort_by": "Newest"
+      }
+    },
+    {
+      "id": "search-009",
+      "name": "Search with in-stock filter",
+      "category": "filter",
+      "input": {
+        "query": "ramen in stock"
+      },
+      "expected": {
+        "query_contains": ["ramen"],
+        "filters": {
+          "inStock": true
+        }
+      }
+    },
+    {
+      "id": "search-010",
+      "name": "Search with available keyword",
+      "category": "filter",
+      "input": {
+        "query": "available udon noodles"
+      },
+      "expected": {
+        "query_contains": ["udon"],
+        "filters": {
+          "inStock": true
+        }
+      }
+    },
+    {
+      "id": "search-011",
+      "name": "Complex multi-filter search",
+      "category": "complex",
+      "input": {
+        "query": "spicy noodles under $15 in stock"
+      },
+      "expected": {
+        "query_contains": ["spicy", "noodle"],
+        "filters": {
+          "maxPrice": 15,
+          "inStock": true
+        }
+      }
+    },
+    {
+      "id": "search-012",
+      "name": "Natural language with filler words",
+      "category": "edge_case",
+      "input": {
+        "query": "I'm looking for some really good spicy noodles please"
+      },
+      "expected": {
+        "query_contains": ["spicy", "noodle"],
+        "query_not_contains": ["I'm", "looking", "please", "really"]
+      }
+    },
+    {
+      "id": "search-013",
+      "name": "Misspelling tolerance",
+      "category": "edge_case",
+      "input": {
+        "query": "ramen noddles"
+      },
+      "expected": {
+        "query_contains_any": ["ramen", "noodle"]
+      }
+    },
+    {
+      "id": "search-014",
+      "name": "Category inference - sauces",
+      "category": "happy_path",
+      "input": {
+        "query": "soy sauce"
+      },
+      "expected": {
+        "query_contains": ["soy", "sauce"],
+        "filters": {
+          "category": "sauces"
+        }
+      }
+    },
+    {
+      "id": "search-015",
+      "name": "Category inference - snacks",
+      "category": "happy_path",
+      "input": {
+        "query": "rice crackers"
+      },
+      "expected": {
+        "query_contains": ["rice", "cracker"],
+        "filters": {
+          "category": "snacks"
+        }
+      }
+    },
+    {
+      "id": "search-016",
+      "name": "Empty/minimal query",
+      "category": "edge_case",
+      "input": {
+        "query": "food"
+      },
+      "expected": {
+        "query_contains": ["food"],
+        "filters": null
+      }
+    },
+    {
+      "id": "search-017",
+      "name": "Query with brand name",
+      "category": "happy_path",
+      "input": {
+        "query": "Nissin cup noodles"
+      },
+      "expected": {
+        "query_contains": ["Nissin", "cup", "noodle"]
+      }
+    },
+    {
+      "id": "search-018",
+      "name": "Dietary preference search",
+      "category": "happy_path",
+      "input": {
+        "query": "vegetarian ramen"
+      },
+      "expected": {
+        "query_contains": ["vegetarian", "ramen"]
+      }
+    },
+    {
+      "id": "search-019",
+      "name": "Colloquial price expression",
+      "category": "filter",
+      "input": {
+        "query": "cheap instant noodles"
+      },
+      "expected": {
+        "query_contains": ["instant", "noodle"],
+        "sort_by": "PriceAsc"
+      }
+    },
+    {
+      "id": "search-020",
+      "name": "Gift search",
+      "category": "happy_path",
+      "input": {
+        "query": "gift set for noodle lover"
+      },
+      "expected": {
+        "query_contains_any": ["gift", "set", "noodle"]
+      }
+    }
+  ],
+  "metadata": {
+    "created": "2026-01-15",
+    "author": "Claude Code",
+    "tags": ["product-search", "nlp", "intent-parsing", "filters"]
+  }
+}

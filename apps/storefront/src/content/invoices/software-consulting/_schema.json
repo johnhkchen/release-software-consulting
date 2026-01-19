@@ -1,0 +1,70 @@
+{
+  "collection": "invoices",
+  "display_name": "Invoices",
+  "icon": "receipt_long",
+  "fields": {
+    "description": {
+      "type": "string",
+      "note": "Invoice line item description"
+    }
+  },
+  "runtime_fields": {
+    "invoice_number": {
+      "type": "string",
+      "note": "Auto-generated invoice number (e.g., INV-2026-001)"
+    },
+    "amount": {
+      "type": "float",
+      "required": true,
+      "note": "Invoice amount in currency units"
+    },
+    "currency": {
+      "type": "string",
+      "default": "USD",
+      "note": "Currency code (ISO 4217)"
+    },
+    "status": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["draft", "sent", "paid", "overdue", "cancelled", "refunded"],
+      "default": "draft",
+      "note": "Invoice status"
+    },
+    "due_date": {
+      "type": "date",
+      "note": "Payment due date"
+    },
+    "paid_at": {
+      "type": "datetime",
+      "note": "When payment was received"
+    },
+    "stripe_invoice_id": {
+      "type": "string",
+      "note": "Stripe invoice ID for payment processing",
+      "hidden": true
+    },
+    "stripe_payment_intent_id": {
+      "type": "string",
+      "note": "Stripe payment intent ID",
+      "hidden": true
+    },
+    "notes": {
+      "type": "text",
+      "note": "Internal notes or payment details"
+    },
+    "created_at": {
+      "type": "datetime",
+      "note": "When invoice was created"
+    },
+    "updated_at": {
+      "type": "datetime",
+      "note": "Last update timestamp"
+    }
+  },
+  "relations": {
+    "project": {
+      "collection": "projects",
+      "type": "M2O"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "@warp-mall/directus-service-projects",
+  "version": "0.1.0",
+  "description": "Directus schema definitions and templates for project/consulting management",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schemas": {
+      "types": "./dist/schemas/index.d.ts",
+      "import": "./dist/schemas/index.js"
+    },
+    "./schemas/*": {
+      "types": "./dist/schemas/*.d.ts",
+      "import": "./dist/schemas/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "templates"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "keywords": [
+    "directus",
+    "project-management",
+    "consulting",
+    "b2b",
+    "warp-mall"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/warp-mall/warp-mall",
+    "directory": "packages/directus-service-projects"
+  },
+  "license": "MIT"
+}

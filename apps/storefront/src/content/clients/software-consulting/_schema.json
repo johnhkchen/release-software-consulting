@@ -1,0 +1,70 @@
+{
+  "collection": "clients",
+  "display_name": "Clients",
+  "icon": "business",
+  "fields": {
+    "company_name": {
+      "type": "string",
+      "required": true,
+      "note": "Company or organization name"
+    },
+    "contact_name": {
+      "type": "string",
+      "note": "Primary contact person"
+    },
+    "contact_email": {
+      "type": "string",
+      "required": true,
+      "note": "Primary contact email"
+    },
+    "contact_phone": {
+      "type": "string",
+      "note": "Primary contact phone number"
+    },
+    "website": {
+      "type": "string",
+      "note": "Company website URL"
+    },
+    "industry": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["technology", "retail", "healthcare", "finance", "manufacturing", "services", "other"]
+    },
+    "company_size": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["1-10", "11-50", "51-200", "201-500", "500+"],
+      "note": "Number of employees"
+    },
+    "address": {
+      "type": "text",
+      "note": "Mailing address"
+    }
+  },
+  "runtime_fields": {
+    "vendure_customer_id": {
+      "type": "string",
+      "note": "Link to Vendure customer record",
+      "hidden": true
+    },
+    "status": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["prospect", "active", "inactive", "churned"],
+      "default": "active",
+      "note": "Client relationship status"
+    },
+    "notes": {
+      "type": "text",
+      "note": "Internal notes about this client"
+    },
+    "created_at": {
+      "type": "datetime",
+      "note": "When client was created"
+    },
+    "updated_at": {
+      "type": "datetime",
+      "note": "Last update timestamp"
+    }
+  }
+}

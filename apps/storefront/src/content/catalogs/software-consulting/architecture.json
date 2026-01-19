@@ -1,0 +1,8 @@
+{
+    "slug": "architecture-consultation",
+    "name": "Architecture Consultation",
+    "description": "Comprehensive system architecture design and review. Includes technology recommendations, scalability planning, and documentation.",
+    "price": 15000,
+    "sku": "ARCH-CONSULT",
+    "facets": ["Consulting", "Architecture"]
+}

@@ -1,0 +1,8 @@
+{
+    "slug": "architecture-review",
+    "name": "Architecture Review",
+    "description": "Comprehensive review of your system architecture with a detailed report of findings and recommendations.",
+    "price": 150000,
+    "sku": "ARCH-REVIEW",
+    "facets": ["Consulting", "Review"]
+}

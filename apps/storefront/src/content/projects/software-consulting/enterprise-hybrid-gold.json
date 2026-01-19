@@ -1,0 +1,6 @@
+{
+  "name": "Warp Mall Enterprise - Hybrid Gold",
+  "description": "Full-stack agency platform with hybrid deployment (cloud services + on-premise data). Gold SLA with 99.9% uptime guarantee and priority support.",
+  "deployment_type": "hybrid",
+  "sla_tier": "gold"
+}

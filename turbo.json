@@ -1,0 +1,48 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".next/**", ".astro/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "DISCORD_TOKEN",
+        "DISCORD_APP_ID",
+        "GOOGLE_API_KEY",
+        "RESEND_API_KEY",
+        "TURSO_DATABASE_URL",
+        "TURSO_AUTH_TOKEN",
+        "VENDURE_API_URL",
+        "VENDURE_SHOP_API",
+        "VENDURE_ADMIN_API",
+        "WEAVIATE_HOST",
+        "WEAVIATE_SCHEME",
+        "WEAVIATE_API_KEY",
+        "LANGFUSE_PUBLIC_KEY",
+        "LANGFUSE_SECRET_KEY",
+        "LANGFUSE_HOST",
+        "CLOUDINARY_CLOUD_NAME",
+        "CLOUDINARY_API_KEY",
+        "CLOUDINARY_API_SECRET",
+        "FIREFLY_CLIENT_ID",
+        "FIREFLY_ACCESS_TOKEN",
+        "SSL_CERT_FILE",
+        "NIX_SSL_CERT_FILE",
+        "NODE_EXTRA_CA_CERTS"
+      ]
+    },
+    "test": {
+      "dependsOn": ["build"]
+    },
+    "lint": {},
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "clean": {
+      "cache": false
+    }
+  }
+}

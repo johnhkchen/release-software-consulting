@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Button } from '../../components/ui/button';
+
+export function getStaticPaths() {
+  // Placeholder - will be fetched from API later
+  return [
+    { params: { slug: 'product-1' }, props: { name: 'Product One', price: 29.99, description: 'A great product for beginners.' } },
+    { params: { slug: 'product-2' }, props: { name: 'Product Two', price: 49.99, description: 'Our most popular choice.' } },
+    { params: { slug: 'product-3' }, props: { name: 'Product Three', price: 19.99, description: 'Budget-friendly option.' } },
+  ];
+}
+
+const { slug } = Astro.params;
+const { name, price, description } = Astro.props;
+---
+
+<BaseLayout title={`${name} - Warp Mall`} description={description}>
+  <div class="grid gap-8 lg:grid-cols-2">
+    <div class="aspect-square rounded-lg bg-muted"></div>
+
+    <div>
+      <h1 class="text-3xl font-bold">{name}</h1>
+      <p class="mt-4 text-2xl font-semibold">${price.toFixed(2)}</p>
+      <p class="mt-4 text-muted-foreground">{description}</p>
+
+      <div class="mt-8">
+        <Button client:load size="lg">Add to Cart</Button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-12">
+    <a href="/products" class="text-sm text-muted-foreground hover:text-primary">
+      &larr; Back to Products
+    </a>
+  </div>
+</BaseLayout>

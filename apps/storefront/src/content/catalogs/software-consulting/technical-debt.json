@@ -1,0 +1,8 @@
+{
+    "slug": "technical-debt-assessment",
+    "name": "Technical Debt Assessment",
+    "description": "Evaluate and prioritize technical debt across your codebase. Includes refactoring roadmap and cost-benefit analysis.",
+    "price": 10000,
+    "sku": "TECH-DEBT",
+    "facets": ["Consulting", "Assessment"]
+}

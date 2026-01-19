@@ -1,0 +1,36 @@
+# Example dev stack configuration
+#
+# To use this file:
+#   1. Copy to Pulumi.dev.yaml (don't commit the actual file with secrets)
+#   2. Set secrets via CLI: pulumi config set --secret <key> <value>
+#
+# @see docs/active/specs/CEP-023-release-pipeline.md
+
+config:
+  # Client configuration
+  warp-mall-infra:slug: devsolutions-dev
+  warp-mall-infra:domain: dev.devsolutions.example.com
+  warp-mall-infra:template: software-consulting
+
+  # GitHub (for Cloudflare Pages integration)
+  warp-mall-infra:githubOwner: your-org
+  warp-mall-infra:githubRepo: devsolutions-store
+
+  # Set these via `pulumi config set --secret` (never commit actual values):
+  #
+  # Cloudflare:
+  #   pulumi config set --secret cloudflareAccountId <your-account-id>
+  #   pulumi config set --secret cloudflareApiToken <your-api-token>
+  #   pulumi config set cloudflareZoneId <your-zone-id>  # Optional, for DNS
+  #
+  # Railway:
+  #   pulumi config set --secret railwayToken <your-railway-token>
+  #
+  # Vendure:
+  #   pulumi config set --secret vendureAdminApiKey <api-key>
+  #   pulumi config set --secret vendureSuperadminPassword <password>
+  #
+  # Directus:
+  #   pulumi config set directusAdminEmail admin@example.com
+  #   pulumi config set --secret directusAdminPassword <password>
+  #   pulumi config set --secret directusSecretKey <random-string>

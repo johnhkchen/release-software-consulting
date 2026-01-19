@@ -1,0 +1,47 @@
+# Example prod stack configuration
+#
+# To use this file:
+#   1. Copy to Pulumi.prod.yaml (don't commit the actual file with secrets)
+#   2. Set secrets via CLI: pulumi config set --secret <key> <value>
+#
+# IMPORTANT: Production stacks should use encrypted secrets storage.
+# Consider using Pulumi ESC (Environments, Secrets, Configuration) or
+# an external secrets manager for production deployments.
+#
+# @see docs/active/specs/CEP-023-release-pipeline.md
+
+config:
+  # Client configuration
+  warp-mall-infra:slug: devsolutions
+  warp-mall-infra:domain: devsolutions.example.com
+  warp-mall-infra:template: software-consulting
+
+  # GitHub (for Cloudflare Pages integration)
+  warp-mall-infra:githubOwner: your-org
+  warp-mall-infra:githubRepo: devsolutions-store
+
+  # Set these via `pulumi config set --secret` (never commit actual values):
+  #
+  # Cloudflare:
+  #   pulumi config set --secret cloudflareAccountId <your-account-id>
+  #   pulumi config set --secret cloudflareApiToken <your-api-token>
+  #   pulumi config set cloudflareZoneId <your-zone-id>  # Optional, for DNS
+  #
+  # Railway:
+  #   pulumi config set --secret railwayToken <your-railway-token>
+  #
+  # Vendure:
+  #   pulumi config set --secret vendureAdminApiKey <api-key>
+  #   pulumi config set --secret vendureSuperadminPassword <password>
+  #
+  # Directus:
+  #   pulumi config set directusAdminEmail admin@devsolutions.example.com
+  #   pulumi config set --secret directusAdminPassword <strong-password>
+  #   pulumi config set --secret directusSecretKey <random-64-char-string>
+  #
+  # Production best practices:
+  # - Use a secrets manager (AWS Secrets Manager, HashiCorp Vault, etc.)
+  # - Enable MFA on all cloud provider accounts
+  # - Use least-privilege IAM policies
+  # - Enable audit logging on all services
+  # - Set up monitoring and alerting

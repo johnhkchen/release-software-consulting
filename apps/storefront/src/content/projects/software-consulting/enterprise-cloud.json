@@ -1,0 +1,6 @@
+{
+  "name": "Warp Mall Enterprise - Cloud",
+  "description": "Full-stack agency platform with AI-powered storefront, headless commerce, and operational backend. Cloud-hosted deployment with standard SLA.",
+  "deployment_type": "cloud",
+  "sla_tier": "standard"
+}

@@ -1,0 +1,65 @@
+{
+  "collection": "vehicles",
+  "display_name": "Vehicles",
+  "icon": "local_shipping",
+  "fields": {
+    "name": {
+      "type": "string",
+      "required": true,
+      "note": "Vehicle identifier (e.g., 'Truck Alpha')"
+    },
+    "capacity_cubic_ft": {
+      "type": "integer",
+      "note": "Cargo capacity in cubic feet"
+    },
+    "license_plate": {
+      "type": "string"
+    },
+    "vehicle_type": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["truck", "van", "trailer"]
+    },
+    "year": {
+      "type": "integer",
+      "note": "Model year"
+    },
+    "make_model": {
+      "type": "string",
+      "note": "e.g., 'Ford F-450'"
+    }
+  },
+  "runtime_fields": {
+    "status": {
+      "type": "string",
+      "interface": "select-dropdown",
+      "options": ["ready", "in_use", "maintenance", "out_of_service"],
+      "default": "ready",
+      "note": "Current operational status (set by dispatcher)"
+    },
+    "current_location": {
+      "type": "geometry.Point",
+      "note": "Last known GPS location"
+    },
+    "mileage": {
+      "type": "integer",
+      "note": "Current odometer reading"
+    },
+    "last_maintenance_date": {
+      "type": "date"
+    },
+    "next_maintenance_date": {
+      "type": "date"
+    },
+    "internal_notes": {
+      "type": "text",
+      "note": "Dispatcher notes"
+    }
+  },
+  "relations": {
+    "assigned_driver": {
+      "collection": "staff",
+      "type": "M2O"
+    }
+  }
+}
